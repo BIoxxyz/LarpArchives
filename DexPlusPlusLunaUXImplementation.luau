@@ -14703,27 +14703,24 @@ Main = (function()
 			).Body
 		end
 
-    local function LunaUXDec(script_instance)
-    	local bytecode = getscriptbytecode(script_instance)
-  	 	local encoded = crypt.base64encode(bytecode)
-
-    	local okReq, response = pcall(request, {
-       	 	Url = "https://lunaux-decompiler.dev/api/decompile",
-        	Method = "POST",
-        	Headers = {
-        	    ["Content-Type"] = "application/json"
-        	},
-        	Body = HttpService:JSONEncode({
-       		     bytecode = encoded
-       		})
-    	})
-
-    	if not okReq or type(response) ~= "string" or not response.Body then
-        	return "HTTP request failed"
-    	end
-
-    	return response.Body
-	end
+        local function LunaUXDec(script_instance)
+            if typeof(crypt) ~= "table" then return "-- 'crypt' library is missing!" end
+            local bytecode = getscriptbytecode(script_instance)
+            local encoded = crypt.base64encode(bytecode)
+			local Request = env.request(
+				{
+					Url = "https://lunaux-decompiler.dev/api/decompile",
+					Method = "POST",
+					Headers = {
+						["Content-Type"] = "application/json"
+					},
+					Body = service.HttpService:JSONEncode({
+						bytecode = encoded
+					})
+				}
+			)
+			return Request.Body
+        end
 
 		env.decompile = function(...)
 			if typeof(decompile) == "function" and Settings.Decompiler.PreferDecompilerFallback == false then
@@ -14733,8 +14730,9 @@ Main = (function()
 				
 				if fallbackMode == "Konstant" then
 					return KonstantDec(...)
-        elseif fallbackMode == "LunaUXDecompiler" then
-          return LunaUXDec(...)
+                elseif fallbackMode == "LunaUXDecompiler" then
+					print(LunaUXDec(...))
+                	return LunaUXDec(...)
 				elseif fallbackMode == "AdvancedDecompiler" then
 					return ADDec(...)
 				elseif  fallbackMode == "Shiny" then
