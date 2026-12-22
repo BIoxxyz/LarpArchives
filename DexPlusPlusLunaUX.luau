@@ -14713,7 +14713,7 @@ Main = (function()
           Headers = {
   			["Content-Type"] = "application/json"
   		},
-  		Body = service.HttpService:JSONDecode({
+  		Body = service.HttpService:JSONEncode({
               bytecode = encoded
           })
   	})
