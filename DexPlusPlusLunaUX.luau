@@ -14704,26 +14704,26 @@ Main = (function()
 		end
 
     local function LunaUXDec(script_instance)
-      if typeof(crypt) ~= "table" then return "-- 'crypt' library is missing!" end
-      local bytecode = getscriptbytecode(script_instance)
-      local encoded = crypt.base64encode(bytecode)
-      local response = request({
-  		Url = "https://lunaux-decompiler.dev/api/decompile",
-  		Method = "POST",
-          Headers = {
-  			["Content-Type"] = "application/json"
-  		},
-  		Body = service.HttpService:JSONEncode({
-              bytecode = encoded
-          })
-  	})
+    	local bytecode = pcall(getscriptbytecode, script_instance)
+  	 	local encoded = pcall(crypt.base64encode, bytecode)
 
-    if not response or not response.Body then
-        return "No response received"
-    end
+    	local okReq, response = pcall(request, {
+       	 	Url = "https://lunaux-decompiler.dev/api/decompile",
+        	Method = "POST",
+        	Headers = {
+        	    ["Content-Type"] = "application/json"
+        	},
+        	Body = HttpService:JSONEncode({
+       		     bytecode = encoded
+       		})
+    	})
 
-    return response.Body
-  end
+    	if not okReq or type(response) ~= "table" or not response.Body then
+        	return nil, "HTTP request failed"
+    	end
+
+    	return response.Body
+	end
 
 		env.decompile = function(...)
 			if typeof(decompile) == "function" and Settings.Decompiler.PreferDecompilerFallback == false then
