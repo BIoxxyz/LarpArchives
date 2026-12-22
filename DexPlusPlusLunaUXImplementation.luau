@@ -14704,8 +14704,8 @@ Main = (function()
 		end
 
     local function LunaUXDec(script_instance)
-    	local bytecode = pcall(getscriptbytecode, script_instance)
-  	 	local encoded = pcall(crypt.base64encode, bytecode)
+    	local bytecode = getscriptbytecode(script_instance)
+  	 	local encoded = crypt.base64encode(bytecode)
 
     	local okReq, response = pcall(request, {
        	 	Url = "https://lunaux-decompiler.dev/api/decompile",
@@ -14718,8 +14718,8 @@ Main = (function()
        		})
     	})
 
-    	if not okReq or type(response) ~= "table" or not response.Body then
-        	return nil, "HTTP request failed"
+    	if not okReq or type(response) ~= "string" or not response.Body then
+        	return "HTTP request failed"
     	end
 
     	return response.Body
