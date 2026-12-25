@@ -14731,7 +14731,6 @@ Main = (function()
 				if fallbackMode == "Konstant" then
 					return KonstantDec(...)
                 elseif fallbackMode == "LunaUXDecompiler" then
-					print(LunaUXDec(...))
                 	return LunaUXDec(...)
 				elseif fallbackMode == "AdvancedDecompiler" then
 					return ADDec(...)
