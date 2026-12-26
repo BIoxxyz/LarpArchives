@@ -14017,7 +14017,7 @@ local function main()
 		AddSeperator("Decompiler")
 		AddText("If executor does not support decompile, it will use the fallback option.")
 		AddText("'getbytecode' is mandatory to use fallback decompilers.")
-		local decompilerOption = {"Konstant", "LunaUXDecompiler", "AdvancedDecompiler", "Shiny"}
+		local decompilerOption = {"Konstant", "LunaUXDecompiler", "AdvancedDecompiler", "Shiny", "Lua Expert"}
 		local decompiler = AddDropdown("Decompiler Fallback", decompilerOption, Settings.Decompiler.DecompilerFallback, false, 125)
 		decompiler.OnSelect:Connect(function()
 			Settings.Decompiler.DecompilerFallback = decompiler.Selected
@@ -14722,6 +14722,25 @@ Main = (function()
 			return Request.Body
         end
 
+		local function LuaExpDec(script_instance)
+			if typeof(crypt) ~= "table" then return "-- 'crypt' library is missing!" end
+            local bytecode = getscriptbytecode(script_instance)
+            local encoded = crypt.base64encode(bytecode)
+			local Request = env.request(
+				{
+					Url = "https://api.lua.expert/v1/decompile",
+					Method = "POST",
+					Headers = {
+						["Content-Type"] = "application/json"
+					},
+					Body = service.HttpService:JSONEncode({
+						script = encoded
+					})
+				}
+			)
+			return Request.Body
+		end
+
 		env.decompile = function(...)
 			if typeof(decompile) == "function" and Settings.Decompiler.PreferDecompilerFallback == false then
 				return decompile(...)
@@ -14732,6 +14751,8 @@ Main = (function()
 					return KonstantDec(...)
                 elseif fallbackMode == "LunaUXDecompiler" then
                 	return LunaUXDec(...)
+				elseif fallbackMode == "Lua Expert" then
+					return LuaExpDec(...)
 				elseif fallbackMode == "AdvancedDecompiler" then
 					return ADDec(...)
 				elseif  fallbackMode == "Shiny" then
